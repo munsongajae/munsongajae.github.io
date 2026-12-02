@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>김정은 국빈 방중 동선 3D (11월 30일~12월 2일)</title>
 <style>
-  :root{--bg:#0a111d;--panel:#121b2e;--ink:#e8eefc;--mute:#8fa0c4;--red:#ff5a4f}
+  :root{--sw:390px;--bg:#0a111d;--panel:#121b2e;--ink:#e8eefc;--mute:#8fa0c4;--red:#ff5a4f}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden}
-  #c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  #c{position:absolute;left:var(--sw);top:0;width:calc(100% - var(--sw));height:100%;display:block}
+  #labels{position:absolute;left:var(--sw);top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
   .lb{position:absolute;transform:translate(-50%,-100%);font-size:12px;white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(10,16,30,.8);border:1px solid rgba(255,255,255,.16);color:var(--ink);line-height:1.35;text-align:center}
   .lb.c{border-color:rgba(255,176,32,.55);color:#ffd48a}
   .lb.h{border-color:rgba(255,90,79,.75);color:#ffb3ad;font-weight:600}
@@ -21,33 +21,55 @@
   .lb.t{border-color:#3fbf6a;background:rgba(10,50,25,.88);color:#d8ffe4;font-weight:600}
   .lb small{font-size:10px;color:#a9b6d6;font-weight:400}
   #labels.full small{display:none}
-  header{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;pointer-events:none}
-  h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 3px #000}
-  .sub{font-size:12px;color:var(--mute);margin-top:3px}
+  header{position:absolute;left:calc(var(--sw) + 16px);top:14px;right:16px;display:flex;justify-content:flex-end;pointer-events:none}
   .tabs{display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:auto}
   .tabs .r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .tabs button{background:rgba(18,27,46,.92);color:var(--ink);border:1px solid #2a3a5e;border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
   .tabs button.on{background:#1f3a6e;border-color:#4a78d6}
   .tabs .z button{font-size:12px;padding:5px 9px}
   .tabs label{font-size:12px;background:rgba(18,27,46,.92);border:1px solid #2a3a5e;border-radius:8px;padding:5px 9px;cursor:pointer;display:flex;gap:5px;align-items:center}
-  #panel{position:absolute;left:16px;bottom:16px;width:min(500px,calc(100% - 32px));background:rgba(18,27,46,.94);border:1px solid #243252;border-radius:12px;padding:12px 14px}
-  #clock{font-size:21px;font-weight:700}
-  #badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+  #side{position:absolute;left:0;top:0;bottom:0;width:var(--sw);background:#0e1524;border-right:1px solid #22304e;display:flex;flex-direction:column;z-index:5}
+  #side .hd{padding:14px 16px 10px;border-bottom:1px solid #1d2a44}
+  #side h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.3px;line-height:1.35}
+  .sub{font-size:11.5px;color:var(--mute);margin-top:4px;line-height:1.45}
+  #side .ctl{padding:10px 16px 12px;border-bottom:1px solid #1d2a44;background:#111a2c}
+  #clock{font-size:16px;font-weight:700}
+  #badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;white-space:nowrap}
   #badge.ok{background:#12452f;color:#7be8b0}#badge.no{background:#4a3a10;color:#ffd48a}
-  #state{font-size:13px;color:#c5d1ee;margin:4px 0 8px;min-height:58px;line-height:1.5}
-  input[type=range]{width:100%;accent-color:var(--red)}
-  .row{display:flex;gap:6px;align-items:center;margin-top:6px}
+  input[type=range]{width:100%;accent-color:var(--red);margin:8px 0 2px}
+  .row{display:flex;gap:6px;align-items:center}
   .row button{background:#1b2742;color:var(--ink);border:1px solid #2c3d63;border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer}
-  .ev{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-  .ev button{font-size:11px;padding:4px 8px;border-radius:999px;background:#16213a;border:1px solid #2c3d63;color:var(--mute);cursor:pointer}
-  .ev button.on{background:#26396a;color:#fff;border-color:#4a78d6}
-  .ev .d{font-size:10px;color:#6f80a6;width:100%;margin-top:2px}
+  .row .k{margin-left:auto;font-size:10.5px;color:var(--mute)}
+  #tl{flex:1;overflow-y:auto;padding:4px 12px 24px;scrollbar-width:thin;scrollbar-color:#2c3d63 transparent}
+  .day{font-size:11px;font-weight:700;color:#7f93c0;margin:14px 4px 6px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .day:after{content:'';flex:1;height:1px;background:#22304e}
+  .it{position:relative;margin:0 0 6px 10px;padding-left:16px;border-left:2px solid #22304e}
+  .it:before{content:'';position:absolute;left:-7px;top:13px;width:10px;height:10px;border-radius:50%;background:#0e1524;border:2px solid #4c5f88}
+  .it.ok:before{border-color:#46d08a}.it.no:before{border-color:#e0a83a}
+  .it.on:before{background:#ff5a4f;border-color:#ff5a4f;box-shadow:0 0 0 4px rgba(255,90,79,.2)}
+  .it .card{border:1px solid #22304e;border-radius:10px;background:#131c30;transition:background .15s,border-color .15s}
+  .it.on .card{border-color:#4a78d6;background:#172645}
+  .it .h{padding:9px 11px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:start}
+  .it .h:hover{background:rgba(255,255,255,.03);border-radius:10px}
+  .it .t{font-size:11.5px;color:#9fb0d6;font-variant-numeric:tabular-nums}
+  .it .n{font-size:13.5px;font-weight:700;color:#eef3ff;grid-column:1}
+  .it .sm{font-size:12px;color:#b9c6e4;line-height:1.5;grid-column:1/3;margin-top:2px}
+  .it .ar{grid-row:1/3;grid-column:2;color:#6f80a6;font-size:12px;transition:transform .2s;align-self:center}
+  .it.open .ar{transform:rotate(180deg)}
+  .it .b{display:none;padding:2px 12px 12px;font-size:12.5px;line-height:1.6;color:#d3ddf3;border-top:1px dashed #263553;margin:0 4px}
+  .it.open .b{display:block}
+  .it .b p{margin:8px 0}
+  .it .src{margin-top:8px;font-size:11px;color:#7f93c0;font-weight:700}
+  .it .lk{display:block;font-size:12px;color:#8ec5ff;text-decoration:none;padding:3px 0;line-height:1.4}
+  .it .lk:hover{text-decoration:underline}
+  .it .lk span{color:#7f93c0;font-size:11px;margin-left:4px}
   #legend{position:absolute;right:16px;bottom:16px;background:rgba(18,27,46,.94);border:1px solid #243252;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.7;max-width:290px}
   #legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
   #legend b.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
   .note{color:var(--mute);font-size:11px;margin-top:6px;line-height:1.5}
-  #msg{position:absolute;left:50%;top:45%;transform:translateX(-50%);color:#c5d1ee;font-size:14px;text-align:center}
-  @media(max-width:980px){#legend{display:none}header{flex-direction:column}.tabs{align-items:flex-start}.tabs .r{justify-content:flex-start}}
+  #msg{position:absolute;left:calc(50% + var(--sw)/2);top:45%;transform:translateX(-50%);color:#c5d1ee;font-size:14px;text-align:center}
+  @media(max-width:1100px){#legend{display:none}}
+  @media(max-width:820px){:root{--sw:0px}#side .sub{display:none}#side .hd{padding:10px 14px 8px}#side{top:auto;height:48vh;width:100%;border-right:none;border-top:1px solid #22304e}#c{height:52vh}#labels{bottom:48vh}header{left:12px;right:12px}.tabs{align-items:flex-start}.tabs .r{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -55,22 +77,23 @@
 <div id="labels"></div>
 <div id="msg">지도를 불러오는 중…</div>
 <header>
-  <div>
-    <h1>김정은 국빈 방중 동선 · 11월 30일 ~ 12월 2일</h1>
-    <div class="sub">보도 기준 개략도 · 드래그 회전 / 휠 확대 / 우클릭 이동 · 시각은 베이징 현지시간(KST −1)</div>
-  </div>
   <div class="tabs">
     <div class="r"><button data-v="china" class="on">중국 전체</button><button data-v="ne">동북 확대</button><button data-v="bj">베이징 전체</button></div>
     <div class="r z" id="zrow"><button data-v="hall">톈안먼·인민대회당</button><button data-v="dyt">댜오위타이</button><button data-v="emb">북한대사관</button><button data-v="stn">베이징역</button><label><input type="checkbox" id="follow">차량 따라가기</label></div>
   </div>
 </header>
-<div id="panel">
-  <div><span id="clock"></span><span id="badge"></span></div>
-  <div id="state"></div>
-  <input id="sl" type="range" min="0" max="14" value="0" step="0.001">
-  <div class="row"><button id="play">▶ 재생</button><button id="rst">처음으로</button></div>
-  <div class="ev" id="ev"></div>
-</div>
+<aside id="side">
+  <div class="hd">
+    <h1>김정은 국빈 방중 동선<br>11월 30일 ~ 12월 2일</h1>
+    <div class="sub">보도 기준 개략도 · 시각은 베이징 현지시간(한국시간 −1)<br>지도: 드래그 회전 · 휠 확대 · 우클릭 이동</div>
+  </div>
+  <div class="ctl">
+    <div><span id="clock"></span><span id="badge"></span></div>
+    <input id="sl" type="range" min="0" max="14" value="0" step="0.001">
+    <div class="row"><button id="play">▶ 전체 재생</button><button id="rst">처음으로</button><span class="k">사건을 누르면 해당 구간 재생</span></div>
+  </div>
+  <div id="tl"></div>
+</aside>
 <div id="legend"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -466,25 +489,37 @@ const S=[
  {v:'emb',at:'pE',hl:[48.1,-10.3,2.4],when:'12/2 10:20 → 11:20',ok:1,chip:'대사관 대기',txt:'대사관 인근에서 1시간가량 머문 뒤 재출발. 내부 행적은 확인되지 않았습니다.'},
  {v:'bj',p:'pF',when:'12/2 11:20 이후',ok:1,chip:'11:20 재출발',txt:'11:20께 대사관을 다시 떠나 창안제 서쪽으로 향했습니다(연합뉴스). 현지 13시 30분 기준 이후 동선 보도는 없습니다. 추가 정상회담·공동성명·경제 시찰은 관측 단계입니다.'}
 ];
+const META=[{"n": "평양 출발 · 국경 통과", "sum": "전용열차로 평양을 떠나 자정께 신의주~단둥 교량을 건너 중국에 진입.", "src": [["김정은 전용열차 출발 보도…리설주 동행", "https://news.sbs.co.kr/news/endPage.do?news_id=N1008871071", "SBS"], ["'방중' 김정은, 전용열차 타고 평양 출발…리설주와 동행", "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612010009", "한국경제TV·연합뉴스"], ["김정은, 리설주와 전용열차로 방중", "https://imnews.imbc.com/news/2026/politics/article/6869854_36911.html", "MBC"]]}, {"n": "단둥 → 선양", "sum": "새벽 선양역을 통과한 것으로 보도. 통과 시각의 기준 시간대는 불분명.", "src": [["김정은, 첫 국빈방중 일정 돌입", "https://m.sedaily.com/article/20121419", "서울경제"]]}, {"n": "선양 → 베이징", "sum": "오후 1시 55분께 베이징역 도착. 선양~베이징 노선은 미확인.", "src": [["北김정은, 베이징 도착…'첫 中 국빈방문' 일정 돌입(종합)", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1447758", "연합뉴스"], ["시진핑, 인민대회당서 北 김정은 국빈 방중 환영식 개최", "https://www.fnnews.com/news/202612011717381867", "파이낸셜뉴스"]]}, {"n": "베이징역 도착", "sum": "열차 도착 약 15분 뒤 인공기·오성홍기를 단 의전 차량이 역을 떠남.", "src": [["北김정은, 베이징 도착…'첫 中 국빈방문' 일정 돌입(종합)", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1447758", "연합뉴스"], ["北김정은 탑승 추정 차량, 베이징 북한대사관 방향 이동", "https://www.hankyung.com/article/2026120121577", "한국경제"], ["김정은, 첫 국빈방중 일정 돌입", "https://m.sedaily.com/article/20121419", "서울경제"]]}, {"n": "베이징역 → 북한대사관", "sum": "창안제를 따라 대사관으로 이동해 2시간여 머묾.", "src": [["北김정은, 베이징 도착…'첫 中 국빈방문' 일정 돌입(종합)", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1447758", "연합뉴스"], ["김정은, 의장대 경호 속 북대사관 먼저 향해", "https://khan.co.kr/article/202612012134015", "경향신문"], ["김정은 첫 '국빈 방중'⋯시진핑, 최고 수준으로 예우", "https://www.etoday.co.kr/news/view/2655512", "이투데이"]]}, {"n": "대사관 → 인민대회당", "sum": "오후 4시 20분께 대사관을 나서 4시 50분께 인민대회당 도착.", "src": [["[르포] 베이징역 통해 도착한 김정은…머물던 北대사관은 삼엄", "https://www.newsis.com/view/NISX20261201_0003891368", "뉴시스"], ["의장대 사열·예포 21발… '국빈 환영식' 習 부부가 영접", "https://www.segye.com/newsView/20261201516616", "세계일보"]]}, {"n": "환영식 · 정상회담", "sum": "북대청 환영식(의장대 사열·예포 21발) 뒤 곧바로 약 2시간 회담.", "src": [["의장대 사열·예포 21발… '국빈 환영식' 習 부부가 영접", "https://www.segye.com/newsView/20261201516616", "세계일보"], ["[속보] 시진핑, 김정은 환영식 후 정상회담 돌입", "https://www.hankyung.com/article/2026120128437", "한국경제"], ["비핵화 언급 없이…\"관계 최우선\"·\"체제 지지\"", "https://news.sbs.co.kr/news/endPage.do?news_id=N1008873057", "SBS"], ["G20 2주 앞둔 시진핑·김정은 회담", "https://www.wikitree.co.kr/articles/1179666", "위키트리(VOA 인용)"]]}, {"n": "환영 만찬 · 공연", "sum": "리설주 여사와 함께 시진핑 부부 주최 만찬(금색대청)과 공연 관람.", "src": [["[속보] 김정은 차량행렬, 인민대회당 떠나 북한대사관 방향 이동", "https://www.khan.co.kr/article/202612012244001", "경향신문"], ["비핵화 언급 없이…\"관계 최우선\"·\"체제 지지\"", "https://news.sbs.co.kr/news/endPage.do?news_id=N1008873057", "SBS"]]}, {"n": "인민대회당 → 대사관", "sum": "밤 10시 15분께 인민대회당 일대를 떠나 대사관 방면으로 이동.", "src": [["김정은 차량행렬…인민대회당 떠나 北대사관 이동", "https://news.jkn.co.kr/post/1138479", "재경일보"], ["[속보] 김정은 차량행렬, 인민대회당 떠나 북한대사관 방향 이동", "https://www.khan.co.kr/article/202612012244001", "경향신문"], ["북 김정은, 국빈관 마다하고 대사관에 묵은 이유는", "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874057", "SBS"]]}, {"n": "북한대사관 숙박", "sum": "댜오위타이 국빈관 대신 대사관에서 묵은 것으로 보임(공식 확인 없음).", "src": [["북 김정은, 국빈관 마다하고 대사관에 묵은 이유는", "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874057", "SBS"]]}, {"n": "대사관 → 댜오위타이 인근", "sum": "오전 9시께 출발해 창안제를 따라 서쪽으로. 10시 10분께 댜오위타이 인근 목격.", "src": [["김정은, '국빈 방중' 이틀째…추가 정상회담·경제 시찰 가능성", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1448277", "연합뉴스"], ["김정은, '국빈 방중' 이틀째…추가 정상회담·경제 시찰 가능성", "https://news.sbs.co.kr/news/endPage.do?news_id=N1008874046", "SBS"]]}, {"n": "댜오위타이 인근 → 대사관", "sum": "왔던 길을 되짚어 10시 20분께 대사관 인근에서 포착.", "src": [["김정은, '국빈 방중' 이틀째…추가 정상회담·경제 시찰 가능성", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1448277", "연합뉴스"], ["김정은 방중 이틀째 두 차례 이동…시진핑 추가 회담 가능성", "https://www.jnilbo.com/news/articleView.html?idxno=90000089043", "진일보"]]}, {"n": "대사관 대기", "sum": "대사관 인근에서 1시간가량 머묾. 내부 행적은 미확인.", "src": [["김정은, '국빈 방중' 이틀째…추가 정상회담·경제 시찰 가능성", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1448277", "연합뉴스"]]}, {"n": "대사관 재출발 → 서쪽", "sum": "오전 11시 20분께 다시 출발해 창안제 서쪽으로. 행선지 미확인.", "src": [["김정은, '국빈 방중' 이틀째…추가 정상회담·경제 시찰 가능성", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1448277", "연합뉴스"], ["김정은, 방중 이틀째 베이징서 연쇄 이동… 시진핑과 추가 회담 주목", "https://www.newscj.com/news/articleView.html?idxno=3454053", "천지일보"]]}];
+S.forEach((s,i)=>Object.assign(s,META[i]));
 const N=S.length;
 const sl=document.getElementById('sl');sl.max=N-.001;
-const elClock=document.getElementById('clock'),elBadge=document.getElementById('badge'),elState=document.getElementById('state'),evd=document.getElementById('ev');
-const chips=[];
-S.forEach((s,i)=>{if(s.day){const d=document.createElement('div');d.className='d';d.textContent=s.day;evd.appendChild(d)}const b=document.createElement('button');b.textContent=s.chip;b.onclick=()=>{cur=i;sl.value=i;stageIdx=-1;setStage(i,true);playing=true;playUntil=i+.999;pb.textContent='⏸ 일시정지'};evd.appendChild(b);chips.push(b)});
+const elClock=document.getElementById('clock'),elBadge=document.getElementById('badge'),tl=document.getElementById('tl');
+const items=[];
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+S.forEach((s,i)=>{
+  if(s.day){const d=document.createElement('div');d.className='day';d.textContent=s.day;tl.appendChild(d)}
+  const it=document.createElement('div');it.className='it '+(s.ok?'ok':'no');
+  it.innerHTML='<div class="card"><div class="h"><div class="t">'+esc(s.when)+'</div><div class="ar">▾</div><div class="n">'+esc(s.n)+'</div><div class="sm">'+esc(s.sum)+'</div></div>'
+   +'<div class="b"><p>'+esc(s.txt)+'</p><div class="src">관련 기사</div>'+s.src.map(l=>'<a class="lk" href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'<span>'+esc(l[2])+'</span></a>').join('')+'</div></div>';
+  it.querySelector('.h').onclick=()=>{const wasOpen=it.classList.contains('open');items.forEach(x=>x.classList.remove('open'));if(!wasOpen){it.classList.add('open');cur=i;sl.value=i;stageIdx=-1;setStage(i,true);playing=true;playUntil=i+.999;pb.textContent='⏸ 일시정지'}};
+  tl.appendChild(it);items.push(it);
+});
 let playing=false,cur=0,stageIdx=-1,playUntil=null;const pb=document.getElementById('play');
-function stopPlay(){playing=false;playUntil=null;pb.textContent='▶ 재생'}
+function stopPlay(){playing=false;playUntil=null;pb.textContent='▶ 전체 재생'}
 const ease=u=>u*u*(3-2*u);
 function setStage(v,fly){cur=v;const i=Math.min(N-1,Math.floor(v)),s=S[i];
   if(i!==stageIdx||fly){
-    elClock.textContent=s.when;elBadge.textContent=s.ok?'현지 시각 보도 있음':'시각 일부 미확인';elBadge.className=s.ok?'ok':'no';elState.textContent=s.txt;
-    chips.forEach((b,k)=>b.classList.toggle('on',k===i));
+    elClock.textContent=s.when;elBadge.textContent=s.ok?'현지 시각 보도 있음':'시각 일부 미확인';elBadge.className=s.ok?'ok':'no';
+    items.forEach((b,k)=>b.classList.toggle('on',k===i));
+    if(playing&&playUntil==null){items.forEach((b,k)=>b.classList.toggle('open',k===i))}
+    items[i].scrollIntoView({block:'nearest',behavior:'smooth'});
     Object.entries(PLINE).forEach(([k,ms])=>ms.forEach(m=>m.material.opacity=(k===s.p||k===s.at)?1:.3));
     if(fly||playing){const keep=follow.checked&&s.p&&VIEWS[view].g==='b';if(!keep&&view!==s.v)show(s.v,true)}
     stageIdx=i;
   }
 }
 sl.addEventListener('input',()=>{stopPlay();setStage(+sl.value)});
-pb.onclick=()=>{playUntil=null;playing=!playing;pb.textContent=playing?'⏸ 일시정지':'▶ 재생';if(playing){if(cur>=N-.01)cur=0;stageIdx=-1;setStage(cur,true)}};
+pb.onclick=()=>{playUntil=null;playing=!playing;pb.textContent=playing?'⏸ 일시정지':'▶ 전체 재생';if(playing){if(cur>=N-.01)cur=0;stageIdx=-1;setStage(cur,true)}};
 document.getElementById('rst').onclick=()=>{stopPlay();sl.value=0;setStage(0,true)};
 
 /* ======================================================
