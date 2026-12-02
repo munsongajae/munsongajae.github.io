@@ -2471,14 +2471,20 @@ function openCopyPanel(text){
 function closeCopyPanel(){ $('copyModal').classList.remove('show'); }
 function doCopy(){
   var text=cueText();
+  var done=false;
   if(navigator.clipboard && navigator.clipboard.writeText){
     try{
       navigator.clipboard.writeText(text).then(function(){
+        done=true;
         showToast('큐시트를 복사했습니다 · '+S.tz+' 기준');
-      }).catch(function(){
-        openCopyPanel(text);
-        showToast('큐시트를 화면에 표시했습니다 · 길게 눌러 복사');
-      });
+      }).catch(function(){ /* 패널 폴백 */ });
+      // 미니앱 화면처럼 클립보드가 조용히 막히는 경우를 위해 패널도 함께 연다
+      setTimeout(function(){
+        if(!done){
+          openCopyPanel(text);
+          showToast('큐시트를 화면에 표시했습니다 · 길게 눌러 복사');
+        }
+      }, 500);
       return;
     }catch(e){}
   }
