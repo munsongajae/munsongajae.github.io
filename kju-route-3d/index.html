@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김정은 국빈 방중 동선 3D (11월 30일~12월 2일)</title>
+<style>
+  :root{--bg:#0a111d;--panel:#121b2e;--ink:#e8eefc;--mute:#8fa0c4;--red:#ff5a4f}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden}
+  #c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .lb{position:absolute;transform:translate(-50%,-100%);font-size:12px;white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(10,16,30,.8);border:1px solid rgba(255,255,255,.16);color:var(--ink);line-height:1.35;text-align:center}
+  .lb.c{border-color:rgba(255,176,32,.55);color:#ffd48a}
+  .lb.h{border-color:rgba(255,90,79,.75);color:#ffb3ad;font-weight:600}
+  .lb.k{border-color:rgba(56,208,255,.55);color:#9fe6ff}
+  .lb.s{font-size:11px;color:#a9b6d6;background:rgba(10,16,30,.55)}
+  .lb.g{background:none;border:none;color:rgba(200,215,245,.55);font-size:13px;letter-spacing:2px}
+  .lb.cty{background:none;border:none;color:#e8eefc;font-size:15px;font-weight:700;letter-spacing:4px;text-shadow:0 1px 3px #000}
+  .lb.v{border-color:#ff5a4f;background:rgba(80,10,10,.85);color:#fff;font-weight:600}
+  .lb.t{border-color:#3fbf6a;background:rgba(10,50,25,.88);color:#d8ffe4;font-weight:600}
+  .lb small{font-size:10px;color:#a9b6d6;font-weight:400}
+  #labels.full small{display:none}
+  header{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;pointer-events:none}
+  h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 3px #000}
+  .sub{font-size:12px;color:var(--mute);margin-top:3px}
+  .tabs{display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:auto}
+  .tabs .r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .tabs button{background:rgba(18,27,46,.92);color:var(--ink);border:1px solid #2a3a5e;border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
+  .tabs button.on{background:#1f3a6e;border-color:#4a78d6}
+  .tabs .z button{font-size:12px;padding:5px 9px}
+  .tabs label{font-size:12px;background:rgba(18,27,46,.92);border:1px solid #2a3a5e;border-radius:8px;padding:5px 9px;cursor:pointer;display:flex;gap:5px;align-items:center}
+  #panel{position:absolute;left:16px;bottom:16px;width:min(500px,calc(100% - 32px));background:rgba(18,27,46,.94);border:1px solid #243252;border-radius:12px;padding:12px 14px}
+  #clock{font-size:21px;font-weight:700}
+  #badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+  #badge.ok{background:#12452f;color:#7be8b0}#badge.no{background:#4a3a10;color:#ffd48a}
+  #state{font-size:13px;color:#c5d1ee;margin:4px 0 8px;min-height:58px;line-height:1.5}
+  input[type=range]{width:100%;accent-color:var(--red)}
+  .row{display:flex;gap:6px;align-items:center;margin-top:6px}
+  .row button{background:#1b2742;color:var(--ink);border:1px solid #2c3d63;border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .ev{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .ev button{font-size:11px;padding:4px 8px;border-radius:999px;background:#16213a;border:1px solid #2c3d63;color:var(--mute);cursor:pointer}
+  .ev button.on{background:#26396a;color:#fff;border-color:#4a78d6}
+  .ev .d{font-size:10px;color:#6f80a6;width:100%;margin-top:2px}
+  #legend{position:absolute;right:16px;bottom:16px;background:rgba(18,27,46,.94);border:1px solid #243252;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.7;max-width:290px}
+  #legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+  #legend b.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .note{color:var(--mute);font-size:11px;margin-top:6px;line-height:1.5}
+  #msg{position:absolute;left:50%;top:45%;transform:translateX(-50%);color:#c5d1ee;font-size:14px;text-align:center}
+  @media(max-width:980px){#legend{display:none}header{flex-direction:column}.tabs{align-items:flex-start}.tabs .r{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="msg">지도를 불러오는 중…</div>
+<header>
+  <div>
+    <h1>김정은 국빈 방중 동선 · 11월 30일 ~ 12월 2일</h1>
+    <div class="sub">보도 기준 개략도 · 드래그 회전 / 휠 확대 / 우클릭 이동 · 시각은 베이징 현지시간(KST −1)</div>
+  </div>
+  <div class="tabs">
+    <div class="r"><button data-v="china" class="on">중국 전체</button><button data-v="ne">동북 확대</button><button data-v="bj">베이징 전체</button></div>
+    <div class="r z" id="zrow"><button data-v="hall">톈안먼·인민대회당</button><button data-v="dyt">댜오위타이</button><button data-v="emb">북한대사관</button><button data-v="stn">베이징역</button><label><input type="checkbox" id="follow">차량 따라가기</label></div>
+  </div>
+</header>
+<div id="panel">
+  <div><span id="clock"></span><span id="badge"></span></div>
+  <div id="state"></div>
+  <input id="sl" type="range" min="0" max="14" value="0" step="0.001">
+  <div class="row"><button id="play">▶ 재생</button><button id="rst">처음으로</button></div>
+  <div class="ev" id="ev"></div>
+</div>
+<div id="legend"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(async function(){
+const msg=document.getElementById('msg');
+if(typeof THREE==='undefined'||!THREE.OrbitControls){msg.textContent='3D 라이브러리를 불러오지 못했습니다. 새로고침하세요.';return}
+let geo=null;
+try{geo=await (await fetch('data/geo.json')).json()}catch(e){geo=null}
+msg.style.display='none';
+
+/* ================= 기본 장면 ================= */
+const cv=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a111d);
+const cam=new THREE.PerspectiveCamera(42,1,0.05,3000);
+const ctl=new THREE.OrbitControls(cam,cv);
+ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.42;ctl.screenSpacePanning=false;
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1c2638,.75));
+const sun=new THREE.DirectionalLight(0xfff4e0,.85);sun.position.set(-30,60,40);scene.add(sun);
+const matCache={};
+const M=(c)=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));
+const MB=(c)=>new THREE.MeshBasicMaterial({color:c});
+
+/* ---------- 라벨 ---------- */
+const lab=document.getElementById('labels');const L=[];
+function addLabel(html,pos,cls,grp,maxD){const d=document.createElement('div');d.className='lb '+(cls||'');d.innerHTML=html;lab.appendChild(d);const o={d,pos,grp,maxD:maxD||1e9,on:true};L.push(o);return o}
+
+/* ---------- 줄무늬(점선) 튜브 텍스처 ---------- */
+const dashTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=4;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,38,4);const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t})();
+function tube(curve,r,col,dashed,parent,seg){
+  const g=new THREE.TubeGeometry(curve,seg||200,r,8,false);
+  const m=new THREE.MeshBasicMaterial({color:col,transparent:true});
+  if(dashed){const t=dashTex.clone();t.needsUpdate=true;t.repeat.set(Math.max(2,curve.getLength()/(dashed)),1);m.map=t;m.alphaTest=.5}
+  const mesh=new THREE.Mesh(g,m);parent.add(mesh);return mesh;
+}
+
+/* ---------- 국기 텍스처 ---------- */
+function star(x,cx,cy,r,rot){x.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr=i%2?r*.38:r;x.lineTo(cx+rr*Math.sin(a),cy-rr*Math.cos(a))}x.closePath();x.fill()}
+function flagTex(kind){
+  const c=document.createElement('canvas');c.width=90;c.height=60;const x=c.getContext('2d');
+  if(kind==='cn'){x.fillStyle='#de2910';x.fillRect(0,0,90,60);x.fillStyle='#ffde00';star(x,15,15,9,0);[[30,6],[36,12],[36,21],[30,27]].forEach(p=>star(x,p[0],p[1],3,.6))}
+  else{x.fillStyle='#024fa2';x.fillRect(0,0,90,60);x.fillStyle='#fff';x.fillRect(0,9,90,42);x.fillStyle='#ed1c27';x.fillRect(0,12,90,36);x.fillStyle='#fff';x.beginPath();x.arc(30,30,13,0,7);x.fill();x.fillStyle='#ed1c27';star(x,30,30,12,0)}
+  return new THREE.CanvasTexture(c);
+}
+const TEX={cn:flagTex('cn'),kp:flagTex('kp')};
+function flag(kind,x,y,z,h,parent,s){s=s||1;const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.012*s,.012*s,h,6),M(0xdddddd));pole.position.y=h/2;g.add(pole);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(.27*s,.18*s),new THREE.MeshBasicMaterial({map:TEX[kind],side:THREE.DoubleSide}));f.position.set(.14*s,h-.1*s,0);g.add(f);
+  g.position.set(x,y,z);parent.add(g);return g}
+
+/* ======================================================
+   1) 중국·동북아 지도 (경위도 → 평면, 1단위 ≈ 위도 1도)
+   ====================================================== */
+const chinaG=new THREE.Group();scene.add(chinaG);
+const KX=Math.cos(35*Math.PI/180);
+const W=(lo,la,y=0)=>new THREE.Vector3((lo-105)*KX,y,-(la-35));
+{const sea=new THREE.Mesh(new THREE.PlaneGeometry(90,60),M(0x0c2036));sea.rotation.x=-Math.PI/2;sea.position.set(3,-.02,0);chinaG.add(sea);}
+const gm=new THREE.LineBasicMaterial({color:0x1a3150,transparent:true,opacity:.8});
+for(let lo=70;lo<=145;lo+=5)chinaG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(lo,14,0),W(lo,56,0)]),gm));
+for(let la=15;la<=55;la+=5)chinaG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(70,la,0),W(146,la,0)]),gm));
+const CSTY={CN:[0x2d5c99,.30,0xa9c6ff],KP:[0x3e5e8a,.24,0xd0dcff],KR:[0x2b4369,.18,0x7f9dd0],TW:[0x26385a,.12,0x6f8ab8],JP:[0x22324f,.1,0x58719f],MN:[0x1f2d47,.1,0x4c6290],RU:[0x1c2942,.08,0x435887],OT:[0x1c2942,.08,0x435887]};
+function landRing(ring,sty){
+  const sh=new THREE.Shape(ring.map(p=>new THREE.Vector2((p[0]-105)*KX,p[1]-35)));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:sty[1],bevelEnabled:false});g.rotateX(-Math.PI/2);
+  chinaG.add(new THREE.Mesh(g,[M(sty[0]),M(new THREE.Color(sty[0]).multiplyScalar(.6).getHex())]));
+  const pts=ring.concat([ring[0]]).map(p=>W(p[0],p[1],sty[1]+.004));
+  chinaG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:sty[2]})));
+}
+if(geo){
+  geo.countries.forEach(c=>{const sty=CSTY[c.id]||CSTY.OT;c.rings.forEach(r=>landRing(r,sty))});
+  const pm=new THREE.LineBasicMaterial({color:0x6d95d6,transparent:true,opacity:.55});
+  geo.provinces.forEach(l=>chinaG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(l.map(p=>W(p[0],p[1],.305))),pm)));
+}
+// 주요 하천(개략)
+const RIV={'황허':[[96,35],[98.5,34.9],[100.2,34.5],[101.7,35.9],[103.6,36.1],[104.9,37.4],[106.3,38.4],[106.8,39.6],[107.5,40.8],[109.8,40.6],[111.2,40.4],[111,39.1],[110.6,37],[110.4,35.6],[110.3,34.6],[112.4,34.8],[113.6,34.9],[115,35.4],[116.4,36.3],[117,36.7],[118.2,37.5],[119.1,37.8]],
+ '창장':[[91,33.5],[94.5,33.2],[97.3,32.4],[99,30],[99.7,27.5],[100.3,26.5],[101.7,26.6],[102.9,26.2],[104.6,28.8],[105.4,28.9],[106.6,29.6],[108.4,30.8],[110.3,30.9],[111.3,30.7],[112.2,30.3],[113.1,29.4],[114.3,30.6],[115.9,29.7],[117,30.5],[118.4,31.3],[118.8,32.1],[119.9,32.3],[121.2,31.7],[121.9,31.4]],
+ '압록강':[[128.1,41.6],[127.1,41.5],[126.3,41],[125.4,40.6],[124.8,40.4],[124.4,40.1],[124.2,39.9]]};
+Object.entries(RIV).forEach(([n,pts])=>{
+  const c=new THREE.CatmullRomCurve3(pts.map(p=>W(p[0],p[1],.31)));
+  tube(c,n==='압록강'?.025:.035,0x4fb3e8,0,chinaG,160);
+  const mid=pts[Math.floor(pts.length*.55)];addLabel(n,W(mid[0],mid[1],.4),'s','china',n==='압록강'?30:70);
+});
+// 도시
+const CITY=[['베이징',116.4,39.9,3],['상하이',121.47,31.23,2],['평양',125.75,39.03,2],['서울',126.98,37.57,2],['톈진',117.2,39.13,1],['칭다오',120.38,36.07,1],['선양',123.43,41.8,1],['다롄',121.61,38.91,1],['단둥',124.38,40.13,1],['광저우',113.26,23.13,1],['우한',114.31,30.59,1],['시안',108.94,34.34,1],['청두',104.07,30.67,1],['충칭',106.55,29.56,1],['하얼빈',126.64,45.76,1],['창춘',125.32,43.88,1],['정저우',113.62,34.75,1],['난징',118.8,32.06,1],['홍콩',114.17,22.32,1],['도쿄',139.69,35.69,1],['울란바토르',106.92,47.92,1],['산하이관',119.75,40.0,0],['탕산',118.18,39.63,0],['진저우',121.13,41.1,0],['신의주',124.4,40.1,0]];
+CITY.forEach(([n,lo,la,r])=>{
+  const y=.31;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r===3?.12:.06,r===3?.12:.06,.04,12),MB(r===3?0xff5a4f:0xe8eefc));m.position.copy(W(lo,la,y+.02));chinaG.add(m);
+  if(n==='베이징'||n==='평양'||n==='단둥'||n==='선양'||n==='톈진'||n==='칭다오'||n==='상하이'||n==='신의주')return;
+  addLabel(n,W(lo,la,y+.15),'s','china',r>=2?1e9:r===1?32:16);
+});
+[['중국',103,33.5],['몽골',103,46.6],['러시아',125,51.5],['북한',127.3,40.6],['한국',128.1,36.3],['일본',138,36.8],['대만',121,23.7]].forEach(a=>addLabel(a[0],W(a[1],a[2],.4),'cty','china'));
+[['서해',123.6,35.6],['발해',119.6,38.8],['동해',133,40],['동중국해',125.5,29],['남중국해',115,17.5]].forEach(a=>addLabel(a[0],W(a[1],a[2],.05),'g','china'));
+// 핀
+function pin(lo,la,h,col,html,cls,maxD,y0){y0=y0||.3;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,h,14),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.4}));
+  m.position.copy(W(lo,la,y0+h/2));chinaG.add(m);return addLabel(html,W(lo,la,y0+h+.2),cls,'china',maxD)}
+pin(116.4,39.9,1.6,0xff5a4f,'베이징<br><small>12/1 13:55 도착 · 숙소(북한대사관)</small>','h');
+pin(125.75,39.03,.8,0xc9d6f2,'평양<br><small>11/30 저녁 출발</small>','',1e9,.24);
+pin(124.38,40.13,.7,0x38d0ff,'단둥·신의주<br><small>12/1 자정께 조중우의교 통과</small>','k');
+pin(123.43,41.8,.6,0x38d0ff,'선양<br><small>12/1 05:30께* 통과</small>','k',40);
+[['톈진',117.2,39.13],['칭다오',120.38,36.07],['상하이',121.47,31.23]].forEach(a=>pin(a[1],a[2],.7,0xffb020,a[0]+'<br><small>참관 가능지 관측(미확인)</small>','c',a[0]==='상하이'?1e9:45));
+function arc(a,b,h,color){const A=W(a[0],a[1],.32),B=W(b[0],b[1],.32),Mi=A.clone().add(B).multiplyScalar(.5);Mi.y=h;
+  const g=new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(A,Mi,B).getPoints(60));
+  const l=new THREE.Line(g,new THREE.LineDashedMaterial({color,dashSize:.3,gapSize:.2}));l.computeLineDistances();chinaG.add(l)}
+arc([116.4,39.9],[117.2,39.13],1.2,0xffb020);arc([116.4,39.9],[120.38,36.07],2.6,0xffb020);arc([116.4,39.9],[121.47,31.23],4.5,0xffb020);
+const bjRing=new THREE.Mesh(new THREE.RingGeometry(.3,.38,48),new THREE.MeshBasicMaterial({color:0xff5a4f,transparent:true,side:THREE.DoubleSide}));
+bjRing.rotation.x=-Math.PI/2;bjRing.position.copy(W(116.4,39.9,.32));chinaG.add(bjRing);
+// 철도(평양-신의주 / 단둥-선양-산하이관-톈진-베이징, 추정 노선)
+const RAIL=[[125.75,39.03],[125.65,39.42],[125.33,39.69],[124.85,39.92],[124.42,40.08],[124.38,40.13],[124.07,40.45],[123.77,41.3],[123.43,41.8],[122.83,41.99],[121.95,41.55],[121.13,41.1],[120.84,40.71],[119.75,40.0],[119.0,39.75],[118.18,39.63],[117.6,39.3],[117.2,39.13],[116.75,39.6],[116.43,39.9]];
+const railC=new THREE.CatmullRomCurve3(RAIL.map(p=>W(p[0],p[1],.33)),false,'centripetal');
+tube(railC,.022,0xb8c6e0,0,chinaG,600);
+tube(new THREE.CatmullRomCurve3(RAIL.slice(0,6).map(p=>W(p[0],p[1],.335))),.03,0x38d0ff,0,chinaG,120);
+const RSP=railC.getSpacedPoints(3000);
+function railU(lo,la){const t=W(lo,la,.33);let bi=0,bd=1e9;RSP.forEach((p,i)=>{const d=p.distanceToSquared(t);if(d<bd){bd=d;bi=i}});return bi/3000}
+const uDD=railU(124.38,40.13),uSY=railU(123.43,41.8);
+
+/* ======================================================
+   2) 베이징 시내 (1단위 = 100m, 원점 = 톈안먼 앞 창안제)
+   ====================================================== */
+const bG=new THREE.Group();bG.visible=false;scene.add(bG);
+const VEX=1.3; // 높이 과장 배율
+function box(w,h,d,col,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof col==='number'?M(col):col);m.position.set(x,y+h/2,z);(p||bG).add(m);return m}
+function hip(w,d,h,col,x,y,z,p,top){const g=new THREE.CylinderGeometry(top==null?.5:top,1,h,4,1);g.rotateY(Math.PI/4);g.scale(w/Math.SQRT2,1,d/Math.SQRT2);const m=new THREE.Mesh(g,M(col));m.position.set(x,y+h/2,z);(p||bG).add(m);return m}
+function flat(shapePts,col,y,p){const s=new THREE.Shape(shapePts.map(q=>new THREE.Vector2(q[0],-q[1])));const g=new THREE.ShapeGeometry(s,24);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,M(col));m.position.y=y;(p||bG).add(m);return m}
+const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+const ell=(cx,cz,rx,rz,n)=>{const a=[];n=n||40;for(let i=0;i<n;i++){const t=i/n*Math.PI*2;a.push([cx+rx*Math.cos(t)*(1+.08*Math.sin(3*t)),cz+rz*Math.sin(t)*(1+.06*Math.cos(2*t))])}return a};
+const C={ground:0x1f2838,road:0x46526b,road2:0x3a4559,green:0x2a5a3c,water:0x2b6e9e,pave:0x8d8b84,court:0x9a8c70,red:0x9b2a22,yellow:0xd9a520,ivory:0xe3dccb,sand:0xd9c9a2,gtile:0x2f6f5a,gray:0x6e7480};
+flat(rect(-108,88,-62,52),C.ground,0);
+
+/* 도로 */
+const ROADS=[
+ {p:[[-108,0],[88,0]],w:.75,n:'창안제(長安街)',lp:[-38,0]},
+ {p:[[-28.5,-45],[36.6,-45],[36.6,43],[-28.5,43],[-28.5,-45]],w:.55,n:'2환로',lp:[-28.5,-30]},
+ {p:[[-82,52],[-82,-58],[59.5,-58],[59.5,52]],w:.6,n:'3환로',lp:[59.5,-30]},
+ {p:[[-54,0],[-54,-42]],w:.42,n:'싼리허루',lp:[-54,-30]},
+ {p:[[-108,-28],[-28.5,-28]],w:.4,n:'푸청루',lp:[-90,-28]},
+ {p:[[-28.5,-28],[36.6,-28]],w:.38},
+ {p:[[-28.5,20],[36.6,20]],w:.38},{p:[[36.6,20],[88,20]],w:.38},
+ {p:[[-14.5,-45],[-14.5,43]],w:.36},{p:[[17,-45],[17,43]],w:.36},
+ {p:[[46,0],[46,-17]],w:.34,n:'르탄루',lp:[46,-15]},
+ {p:[[36.6,-17],[59.5,-17]],w:.3},
+ {p:[[-3,1],[-3,10.4]],w:.22},{p:[[3,1],[3,10.4]],w:.22},{p:[[0,11],[0,43]],w:.3},
+ {p:[[-4.25,0],[-4.25,-19.4]],w:.2},{p:[[4.25,0],[4.25,-19.4]],w:.2},
+ {p:[[-4.3,0],[-4.3,3.1]],w:.24},{p:[[30.5,0],[30.5,1.1]],w:.3},
+ {p:[[-54,-17.5],[-57.8,-17.5]],w:.22},{p:[[46,-10.3],[46.7,-10.3]],w:.2},
+ {p:[[-82,-12],[-108,-12]],w:.3},{p:[[59.5,-8],[88,-8]],w:.3},{p:[[-108,30],[-82,30]],w:.3},{p:[[-82,30],[-28.5,30]],w:.3}
+];
+function ribbon(pts,w,col,y){const pos=[],idx=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;const nx=-dz/l*w/2,nz=dx/l*w/2;pos.push(pts[i][0]+nx,y,pts[i][1]+nz,pts[i][0]-nx,y,pts[i][1]-nz);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide}));bG.add(m);return m}
+function densify(p){const o=[];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}o.push(p[p.length-1]);return o}
+ROADS.forEach(r=>{ribbon(densify(r.p),r.w,r.w>=.5?C.road:C.road2,.012+(r.w>=.5?.002:0));if(r.n)addLabel(r.n,new THREE.Vector3(r.lp[0],.3,r.lp[1]),'s','bj',r.w>=.5?160:70)});
+// 창안제 중앙선
+ribbon(densify([[-108,0],[88,0]]),.03,0xc9b458,.017);
+
+/* --- 톈안먼 광장 일대 --- */
+flat(rect(-2.6,2.6,1,10.4),C.pave,.02);
+flat(rect(-2.2,-.6,2,9.6),C.green,.024);flat(rect(.6,2.2,2,9.6),C.green,.024);flat(rect(-.5,.5,1,10.4),C.pave,.026);
+// 국기게양대
+flag('cn',0,.03,1.35,.6,bG,1.4);
+// 인민영웅기념비
+box(.7,.03,.7,0xd8d6cf,0,.026,4.6);box(.45,.04,.45,0xe2e0d8,0,.056,4.6);box(.09,.38*VEX,.09,0xe8e6de,0,.096,4.6);hip(.12,.12,.06,0xe8e6de,0,.096+.38*VEX,4.6);
+// 마오쩌둥 기념당
+box(1.15,.04,.86,0xd8d6cf,0,.026,7.7);box(.98,.25*VEX,.7,0xe7e2d2,0,.066,7.7);box(1.04,.06,.76,0xcaa23a,0,.066+.25*VEX,7.7);box(.92,.01,.64,0xd8d2c2,0,.126+.25*VEX,7.7);
+// 정양먼
+box(.55,.14,.32,0x6f6f6f,0,0,10.7);box(.42,.13,.22,C.red,0,.14,10.7);hip(.55,.34,.12,0x3e6b55,0,.27,10.7,null,.45);
+// 인민대회당
+const GH=new THREE.Group();bG.add(GH);
+{const cx=-4.3,cz=5.0,H=.465*VEX;
+ box(2.45,.05,3.95,0xbdb9ae,cx,0,cz,GH);
+ box(2.06,H*.82,3.56,C.sand,cx,.05,cz,GH);
+ box(2.13,H*.1,3.63,0xb79c3a,cx,.05+H*.82,cz,GH);
+ box(2.0,H*.06,3.5,0xd2c29a,cx,.05+H*.92,cz,GH);
+ box(1.15,H*.32,1.6,0xcbbb92,cx-.3,.05+H*.98,cz,GH); // 대강당(만인대례당)
+ box(1.2,H*.05,1.66,0xb79c3a,cx-.3,.05+H*1.3,cz,GH);box(1.94,.01,3.44,0xc9c1ad,cx,.05+H*.98,cz,GH);box(1.1,.01,1.56,0xc9c1ad,cx-.3,.05+H*1.35,cz,GH);
+ // 동쪽 정면 열주 회랑
+ for(let i=0;i<12;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.028,.032,H*.86,10),M(0xd8cfb6));c.position.set(cx+1.03+.25,.05+H*.43,cz-.72+i*1.44/11);GH.add(c)}
+ box(.34,H*.1,1.6,0xb79c3a,cx+1.2,.05+H*.86,cz,GH);box(.3,H*.18,1.5,C.sand,cx+1.2,.05+H*.96,cz,GH);
+ const em=new THREE.Mesh(new THREE.CircleGeometry(.08,24),new THREE.MeshBasicMaterial({color:0xd8202a}));em.position.set(cx+1.36,.05+H*1.05,cz);em.rotation.y=Math.PI/2;GH.add(em);
+ // 북쪽 입구(북대청 쪽)
+ for(let i=0;i<6;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.022,.025,H*.7,8),M(0xd8cfb6));c.position.set(cx-.4+i*.16,.05+H*.35,cz-1.78-.18);GH.add(c)}
+ box(1.0,H*.08,.26,0xb79c3a,cx,.05+H*.7,cz-1.9,GH);
+ flag('cn',cx+1.1,.05+H*1.14,cz,.35,GH,1.2);
+}
+// 국가박물관
+box(2.0,.04,3.4,0xbdb9ae,4.4,0,5.0);box(1.85,.42*VEX,3.25,0xcfc3a4,4.4,.04,5.0);box(1.92,.05,3.32,0xb79c3a,4.4,.04+.42*VEX,5.0);box(1.78,.01,3.18,0xc9c1ad,4.4,.09+.42*VEX,5.0);
+for(let i=0;i<10;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.026,.03,.42*VEX*.85,8),M(0xd8cfb6));c.position.set(4.4-.93-.12,.04+.42*VEX*.43,5.0-.6+i*1.2/9);bG.add(c)}
+
+/* --- 톈안먼·자금성·징산 --- */
+flat(rect(-3.9,-1.2,-5.6,-.8),C.green,.02);flat(rect(1.2,3.9,-5.6,-.8),C.green,.02);flat(rect(-1.1,1.1,-5.6,-.5),C.pave,.022);
+function gateTower(x,z,w,d,base,baseCol,body,roof,dbl){box(w*1.5,base,d*1.5,baseCol,x,0,z);box(w,body,d,C.red,x,base,z);
+  if(dbl){hip(w*1.22,d*1.5,body*.35,roof,x,base+body*.75,z,null,.85);box(w*.8,body*.4,d*.7,C.red,x,base+body*1.1,z);hip(w*1.12,d*1.35,body*.7,roof,x,base+body*1.5,z,null,.4)}
+  else hip(w*1.2,d*1.4,body*.8,roof,x,base+body,z,null,.45)}
+gateTower(0,-.75,.66,.25,.13*VEX,C.red,.1*VEX,C.yellow,true); // 톈안먼
+for(let i=-2;i<=2;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.08,.012,.25),M(0xe8e6de));b.position.set(i*.18,.02,-.05);bG.add(b)}
+gateTower(0,-3.6,.5,.2,.1*VEX,C.red,.09*VEX,C.yellow,true); // 돤먼
+// 자금성 해자·성벽
+flat(rect(-4.3,4.3,-16.5,-5.7),C.water,.016);flat(rect(-3.77,3.77,-15.9,-6.3),C.court,.02);
+[[0,-6.3,7.54,.1],[0,-15.9,7.54,.1],[-3.77,-11.1,.1,9.6],[3.77,-11.1,.1,9.6]].forEach(w=>{box(w[2],.11*VEX,w[3],0x8f2a22,w[0],.02,w[1]);});
+[[-3.77,-6.3],[3.77,-6.3],[-3.77,-15.9],[3.77,-15.9]].forEach(p=>{box(.22,.06,.22,C.red,p[0],.02+.11*VEX,p[1]);hip(.3,.3,.08,C.yellow,p[0],.08+.11*VEX,p[1])});
+// 우먼(U자)
+box(1.2,.14*VEX,.3,0x8f2a22,0,.02,-6.3);box(.3,.14*VEX,1.3,0x8f2a22,-.75,.02,-5.8);box(.3,.14*VEX,1.3,0x8f2a22,.75,.02,-5.8);
+box(.6,.08*VEX,.22,C.red,0,.02+.14*VEX,-6.3);hip(.75,.34,.1,C.yellow,0,.02+.14*VEX+.08*VEX,-6.3,null,.4);
+[-.75,.75].forEach(x=>{box(.25,.06,.25,C.red,x,.02+.14*VEX,-5.25);hip(.32,.32,.07,C.yellow,x,.08+.14*VEX,-5.25)});
+function hall(x,z,w,d,h,terr,dbl){let y=.02;if(terr){box(w+terr*6,terr,d+terr*6,0xe9e7df,x,y,z);y+=terr}box(w,h,d,C.red,x,y,z);
+  if(dbl){hip(w*1.25,d*1.45,h*.35,C.yellow,x,y+h*.7,z,null,.85);box(w*.82,h*.38,d*.7,C.red,x,y+h*1.0,z);hip(w*1.15,d*1.35,h*.7,C.yellow,x,y+h*1.35,z,null,.35)}
+  else hip(w*1.22,d*1.45,h*.75,C.yellow,x,y+h,z,null,.35)}
+hall(0,-7.6,.6,.22,.1,0,false);                    // 태화문
+box(1.5,.05,2.6,0xe9e7df,0,.02,-9.95);box(1.3,.04,2.4,0xeceae2,0,.07,-9.95); // 3층 기단
+hall(0,-9.3,.64,.36,.16,.03,true);                  // 태화전
+hall(0,-9.95,.24,.24,.1,.03,false);                 // 중화전
+hall(0,-10.55,.5,.24,.12,.03,true);                 // 보화전
+hall(0,-11.45,.42,.18,.08,0,false);                 // 건청문
+hall(0,-12.05,.48,.24,.12,.02,true);hall(0,-12.5,.18,.18,.07,.02,false);hall(0,-12.9,.44,.22,.1,.02,true);
+flat(rect(-1.1,1.1,-15.5,-13.6),C.green,.024);
+hall(0,-15.9,.42,.18,.08,0,false);
+for(let side of [-1,1])for(let i=0;i<7;i++)for(let j=0;j<2;j++)hall(side*(2.0+j*.9),-7.4-i*1.15,.5,.18,.07,0,false);
+// 징산
+{const h=new THREE.Mesh(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),M(0x2f6a42));h.scale.set(2.0,.48*VEX,1.4);h.position.set(0,0,-18.3);bG.add(h);const y=.48*VEX-.01;box(.16,.06,.16,C.red,0,y,-18.3);hip(.24,.24,.06,C.yellow,0,y+.06,-18.3,null,.3)}
+flat(rect(-2.6,2.6,-20.8,-16.6),C.green,.015);
+// 베이하이
+flat(rect(-11.6,-2.6,-27.3,-19.4),C.green,.014);flat(ell(-7,-23.2,3.2,3.4),C.water,.02);
+{const isl=flat(ell(-6.6,-22.6,.9,.8,24),C.green,.026);const d=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),M(0xf4f2ec));d.position.set(-6.6,.2,-22.6);bG.add(d);const sp=new THREE.Mesh(new THREE.ConeGeometry(.05,.22,10),M(0xc9a43a));sp.position.set(-6.6,.43,-22.6);bG.add(sp);box(.24,.06,.24,0xf4f2ec,-6.6,.02,-22.6)}
+
+/* --- 중난하이 --- */
+flat(rect(-12.9,-4.6,-19.2,-.45),0x2b4a3a,.016);
+[[-8.75,-.45,8.3,.06],[-8.75,-19.2,8.3,.06],[-12.9,-9.8,.06,18.75],[-4.6,-9.8,.06,18.75]].forEach(w=>box(w[2],.06*VEX,w[3],0x8f2a22,w[0],.016,w[1]));
+flat(ell(-8.6,-4.4,2.6,2.3),C.water,.022);flat(ell(-8.2,-12.6,1.45,5.1),C.water,.022);
+flat(ell(-8.6,-4.1,.6,.5,20),C.green,.026);hall(-8.6,-4.1,.3,.16,.06,0,false);
+gateTower(-8.2,-.55,.42,.14,.06,0x8f2a22,.07*VEX,C.yellow,false); // 신화먼
+[[-11.4,-2.2],[-11.6,-6.5],[-11.2,-9.5],[-11.5,-13],[-11.3,-16.5],[-5.8,-2.6],[-5.7,-7.8],[-6.0,-10.5],[-5.9,-15.5],[-6.2,-18],[-10.2,-18.2]].forEach((p,i)=>{box(.5,.07*VEX,.3,0xa9a196,p[0],.016,p[1]);hip(.62,.42,.06,0x50685c,p[0],.016+.07*VEX,p[1],null,.3)});
+
+/* --- 댜오위타이 국빈관 · 위위안탄 --- */
+const DYT={x0:-65,x1:-58,z0:-21.6,z1:-13.4};
+flat(rect(DYT.x0,DYT.x1,DYT.z0,DYT.z1),0x2f6440,.016);
+[[(DYT.x0+DYT.x1)/2,DYT.z0,7,.06],[(DYT.x0+DYT.x1)/2,DYT.z1,7,.06],[DYT.x0,-17.5,.06,8.2],[DYT.x1,-19.6,.06,4.0],[DYT.x1,-14.75,.06,2.7]].forEach(w=>box(w[2],.05*VEX,w[3],0xb9b5aa,w[0],.016,w[1]));
+flat(ell(-61.8,-15.6,1.6,.9),C.water,.022);
+box(.08,.1,.6,0xb9b5aa,-58,.016,-17.5);gateTower(-58.05,-17.5,.12,.5,.03,0xb9b5aa,.07,0x50685c,false); // 동문
+// 18호각
+box(1.05,.03,.7,0xe2ddd0,-61.6,.016,-20.3);box(.95,.1*VEX,.6,C.ivory,-61.6,.046,-20.3);hip(1.15,.8,.12,0x3f6b5f,-61.6,.046+.1*VEX,-20.3,null,.3);
+for(let i=0;i<6;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.1*VEX,8),M(0xf0ece2));c.position.set(-61.95+i*.14,.046+.05*VEX,-19.97);bG.add(c)}
+[[-63.9,-20.4],[-59.4,-20.6],[-59.2,-18.7],[-64.2,-17.6],[-63.9,-14.3],[-59.3,-14.4],[-60.2,-16.4],[-64.2,-19.1],[-62.6,-18.3]].forEach(p=>{box(.5,.07*VEX,.36,C.ivory,p[0],.016,p[1]);hip(.62,.48,.08,0x557a6e,p[0],.016+.07*VEX,p[1],null,.3)});
+flat(rect(-77.6,-65.6,-17.6,-7.6),C.green,.014);flat(ell(-69.4,-11.4,3.1,1.9),C.water,.02);flat(ell(-74.2,-12.8,2.6,2.3),C.water,.02);
+// 중앙방송탑
+{const x=-79.4,z=-14.2,H=4.05*VEX*.8;box(.9,.12,.9,0x9aa3ad,x,0,z);const s=new THREE.Mesh(new THREE.CylinderGeometry(.09,.16,H,16),M(0xd6dbe1));s.position.set(x,.12+H/2,z);bG.add(s);
+ const pod=new THREE.Mesh(new THREE.CylinderGeometry(.34,.26,.3,24),M(0xb8c2cc));pod.position.set(x,.12+H*.6,z);bG.add(pod);
+ const a=new THREE.Mesh(new THREE.CylinderGeometry(.015,.03,H*.3,8),M(0xeeeeee));a.position.set(x,.12+H+H*.15,z);bG.add(a);}
+// 군사박물관
+box(1.6,.22*VEX,.8,0xd8cfb8,-60,.012,2.0);box(.5,.95*VEX*.7,.45,0xd8cfb8,-60,.012,1.95);
+{const st=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshLambertMaterial({color:0xffd34a,emissive:0x6b4b00}));st.position.set(-60,.012+.95*VEX*.7+.15,1.95);bG.add(st)}
+
+/* --- 북한대사관 · 르탄공원 --- */
+flat(ell(43.8,-7.4,2.3,2.3),C.green,.016);
+{const r=new THREE.Mesh(new THREE.RingGeometry(.45,.6,32),M(0xd8d4c8));r.rotation.x=-Math.PI/2;r.position.set(43.8,.022,-7.4);bG.add(r);box(.4,.04,.4,0xe6e2d8,43.8,.016,-7.4)}
+const EMB={x0:46.6,x1:49.6,z0:-11.8,z1:-8.8};
+flat(rect(EMB.x0,EMB.x1,EMB.z0,EMB.z1),0x3a4434,.016);
+[[48.1,EMB.z0,3,.05],[48.1,EMB.z1,3,.05],[EMB.x1,-10.3,.05,3],[EMB.x0,-11.2,.05,1.2],[EMB.x0,-9.4,.05,1.2]].forEach(w=>box(w[2],.05*VEX,w[3],0xb7ae9c,w[0],.016,w[1]));
+box(1.4,.22*VEX,.55,0xddd5c2,48.2,.016,-10.2);box(1.46,.03,.6,0x9b7f55,48.2,.016+.22*VEX,-10.2);
+box(.5,.32*VEX,.85,0xcfc7b4,49.1,.016,-11.2);box(.9,.32*VEX,.4,0xcfc7b4,48.0,.016,-9.2);
+flag('kp',47.3,.016,-10.3,.6,bG,1.4);
+// 베이징 CBD
+{const t=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,3.3*VEX,4),new THREE.MeshLambertMaterial({color:0x86a9cc,emissive:0x0d1a2a}));t.rotation.y=Math.PI/4;t.position.set(60.6,3.3*VEX/2,-1.9);bG.add(t)}
+box(.45,2.0*VEX,.45,0x55606e,62.0,0,-8.3);box(.45,1.9*VEX,.45,0x55606e,63.3,0,-7.0);box(1.7,.35,.45,0x55606e,62.65,2.0*VEX-.35,-8.0);box(1.6,.3,.5,0x55606e,62.7,0,-7.6);
+
+/* --- 베이징역 · 선로 --- */
+flat(rect(29.2,31.8,1.0,3.05),C.pave,.02);
+box(2.3,.2*VEX,.62,0xdccdb0,30.5,.012,3.4);box(.72,.3*VEX,.58,0xdccdb0,30.5,.012,3.4);hip(.86,.7,.18,C.gtile,30.5,.012+.3*VEX,3.4,null,.35);
+[-.48,.48].forEach(dx=>{box(.16,.62*VEX,.16,0xdccdb0,30.5+dx,.012,3.18);hip(.24,.24,.16,C.gtile,30.5+dx,.012+.62*VEX,3.18,null,.1);const ck=new THREE.Mesh(new THREE.CircleGeometry(.045,16),MB(0xf6f2e8));ck.position.set(30.5+dx,.012+.52*VEX,3.095);ck.rotation.y=Math.PI;bG.add(ck)});
+[-1.1,1.1].forEach(dx=>hip(.34,.5,.1,C.gtile,30.5+dx,.012+.2*VEX,3.4,null,.3));
+const TRK=[4.5,5.0,5.5,6.0,6.5,7.0,7.5];
+TRK.forEach(z=>{ribbon([[26,z],[100,z]],.16,0x2b2f36,.014);ribbon([[26,z-.04],[100,z-.04]],.012,0xaab3c2,.02);ribbon([[26,z+.04],[100,z+.04]],.012,0xaab3c2,.02)});
+for(let i=0;i<4;i++){box(9,.03,.18,0x5a6d80,36.5,.22,4.75+i*1.0);for(let k=0;k<6;k++)box(.03,.22,.03,0x8899aa,32.5+k*1.6,.012,4.75+i*1.0)}
+addLabel('철도 선로<br><small>선양·톈진 방면</small>',new THREE.Vector3(78,.4,6),'s','bj',90);
+
+/* --- 일반 시가지 (인스턴스) --- */
+const EXC=[[-4.6,4.6,-17,.7],[-6.4,6.6,.7,11.4],[-13.4,-4.4,-19.6,-.3],[-2.7,2.7,-21,-16.4],[-11.8,-2.5,-27.6,-19.2],[DYT.x0-.5,DYT.x1+.5,DYT.z0-.5,DYT.z1+.5],[-78,-65.4,-18,-7.2],[-81,-77.8,-15.6,-12.8],[46.3,50,-12.2,-8.5],[28.6,33,.7,4.1],[24,100,4.1,8.0],[-61.4,-58.5,.7,3.0],[59.8,61.4,-2.9,-.9],[61.3,64.2,-9,-6.2],[-.7,.7,10.3,11.2]];
+const CIRC=[[43.8,-7.4,2.6]];
+function nearRoad(x,z){for(const r of ROADS){for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1];const dx=b[0]-a[0],dz=b[1]-a[1];const l2=dx*dx+dz*dz;let t=((x-a[0])*dx+(z-a[1])*dz)/l2;t=Math.max(0,Math.min(1,t));const px=a[0]+t*dx,pz=a[1]+t*dz;if(Math.hypot(x-px,z-pz)<r.w/2+.55)return true}}return false}
+function free(x,z){if(x<-106||x>86||z<-60||z>50)return false;for(const e of EXC)if(x>e[0]&&x<e[1]&&z>e[2]&&z<e[3])return false;for(const c of CIRC)if(Math.hypot(x-c[0],z-c[1])<c[2])return false;return !nearRoad(x,z)}
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const blocks=[];
+for(let x=-105;x<86;x+=1.9)for(let z=-59;z<50;z+=1.9){
+  const jx=x+(rnd()-.5)*.4,jz=z+(rnd()-.5)*.4,w=.8+rnd()*.7,d=.8+rnd()*.7;
+  if(!(free(jx-w/2,jz-d/2)&&free(jx+w/2,jz+d/2)&&free(jx-w/2,jz+d/2)&&free(jx+w/2,jz-d/2)))continue;
+  const inRing=jx>-28.5&&jx<36.6&&jz>-45&&jz<43;let h;
+  if(inRing)h=(Math.abs(jx+14.5)<3||Math.abs(jx-17)<3||Math.abs(jz)<3)?.25+rnd()*.6:.06+rnd()*.1;
+  else if(jx>50&&jz<12&&jz>-25)h=.8+rnd()*2.2;else h=.18+rnd()*.6;
+  blocks.push([jx,jz,w,d,h*VEX,inRing&&h<.2]);
+}
+{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xffffff}),blocks.length);const o=new THREE.Object3D(),col=new THREE.Color();
+ blocks.forEach((b,i)=>{o.position.set(b[0],.012,b[1]);o.scale.set(b[2],b[4],b[3]);o.updateMatrix();im.setMatrixAt(i,o.matrix);col.setHex(b[5]?0x4b5265:0x3d4a62).offsetHSL(0,0,(rnd()-.5)*.06);im.setColorAt(i,col)});bG.add(im);}
+// 나무
+{const pts=[];const addIn=(x0,x1,z0,z1,n,test)=>{for(let i=0;i<n;i++){const x=x0+rnd()*(x1-x0),z=z0+rnd()*(z1-z0);if(!test||test(x,z))pts.push([x,z])}};
+ const notWater=(x,z)=>!((x+8.6)**2/6.8+(z+4.4)**2/5.3<1||(x+8.2)**2/2.1+(z+12.6)**2/26<1);
+ addIn(-12.8,-4.7,-19,-.6,220,notWater);addIn(DYT.x0+.2,DYT.x1-.2,DYT.z0+.2,DYT.z1-.2,160,(x,z)=>((x+61.8)**2/2.6+(z+15.6)**2/.81>1));
+ addIn(-77.4,-65.8,-17.4,-7.8,180,(x,z)=>((x+69.4)**2/9.6+(z+11.4)**2/3.6>1.1&&(x+74.2)**2/6.8+(z+12.8)**2/5.3>1.1));
+ addIn(-3.8,-1.3,-5.5,-.9,40);addIn(1.3,3.8,-5.5,-.9,40);addIn(-2.4,2.4,-20.6,-16.8,60,(x,z)=>(x*x/4+(z+18.3)**2/1.96>1));
+ addIn(-11.4,-2.8,-27.2,-19.5,120,(x,z)=>((x+7)**2/10.2+(z+23.2)**2/11.6>1));
+ for(let i=0;i<60;i++){const a=rnd()*6.28,r=.8+rnd()*1.4;pts.push([43.8+r*Math.cos(a),-7.4+r*Math.sin(a)])}
+ const g=new THREE.ConeGeometry(.11,.3,6);g.translate(0,.15,0);const im=new THREE.InstancedMesh(g,M(0x3f8a55),pts.length);const o=new THREE.Object3D();
+ pts.forEach((p,i)=>{o.position.set(p[0],.02,p[1]);const s=.8+rnd()*.6;o.scale.set(s,s,s);o.updateMatrix();im.setMatrixAt(i,o.matrix)});bG.add(im);}
+
+/* --- 베이징 랜드마크 라벨 (확대 단계별 표시) --- */
+const BL=[
+ ['인민대회당<br><small>12/1 환영식(북대청)·회담·만찬(금색대청)</small>',[-4.3,1.4,3.2],'k',220],
+ ['톈안먼',[0,.9,-.75],'',60],['톈안먼 광장',[0,.3,6.2],'s',45],['인민영웅기념비',[0,.8,4.6],'s',18],['마오쩌둥 기념당',[0,.6,7.7],'s',18],['국가박물관',[4.4,.8,5],'s',30],['정양먼',[0,.6,10.7],'s',20],
+ ['자금성(구궁)',[0,.5,-11.2],'',70],['태화전',[0,.75,-9.3],'s',16],['징산공원',[0,.9,-18.3],'s',35],['베이하이공원',[-7,.5,-23.2],'s',40],
+ ['중난하이<br><small>시진핑 주석 집무실</small>',[-8.6,.5,-9],'',90],['신화먼',[-8.2,.5,-.55],'s',18],
+ ['댜오위타이 국빈관<br><small>12/2 10:10께 인근 목격 · 입장 미확인</small>',[-59.5,1.1,-14.6],'c',220],['18호각<br><small>김일성·김정일 방중 때 숙소</small>',[-61.6,.55,-20.3],'s',30],['동문',[-57.6,.4,-17.5],'s',14],
+ ['위위안탄 공원',[-71.5,.4,-12],'s',60],['중앙방송탑',[-79.4,4.6,-14.2],'s',120],['군사박물관',[-60,1.4,1.95],'s',50],
+ ['주중 북한대사관 (숙소)<br><small>12/1 박 · 12/2 09:00·11:20 출발</small>',[48.2,.9,-10.2],'h',220],['르탄공원',[43.8,.3,-7.4],'s',30],
+ ['베이징역<br><small>12/1 13:55 전용열차 도착</small>',[30.5,1.2,3.3],'',220],['CBD',[61.5,4.6,-4.5],'s',120]
+];
+BL.forEach(b=>addLabel(b[0],new THREE.Vector3(b[1][0],b[1][1],b[1][2]),b[2],'bj',b[3]));
+
+/* ======================================================
+   3) 차량 모델 — 특별열차 / 전용차(마이바흐 추정) / 호위차량
+   ====================================================== */
+const P=(c,s)=>new THREE.MeshPhongMaterial({color:c,shininess:s||60,specular:0x666666});
+function part(g,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);return m}
+function wheels(g,xw,r,zs){zs.forEach(z=>[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,14),M(0x111111));w.rotation.z=Math.PI/2;w.position.set(s*xw,r,z);g.add(w)}))}
+const glass=P(0x1d2a38,90),chrome=P(0xd9dee5,120),blk=P(0x07080a,100);
+function makeLimo(){const g=new THREE.Group();
+  part(g,.38,.12,1.0,blk,0,.11,0);part(g,.36,.04,.32,blk,0,.18,.3);
+  part(g,.33,.1,.58,glass,0,.22,-.08);part(g,.32,.03,.56,blk,0,.285,-.08);
+  [-.08,.1].forEach(z=>part(g,.335,.1,.025,blk,0,.22,z-.08)); // 필러
+  part(g,.385,.012,.92,chrome,0,.168,0);part(g,.18,.07,.02,chrome,0,.12,.505);
+  [-1,1].forEach(s=>{part(g,.07,.03,.02,new THREE.MeshBasicMaterial({color:0xfff6dd}),s*.13,.13,.505);part(g,.07,.03,.02,new THREE.MeshBasicMaterial({color:0xff2a2a}),s*.14,.14,-.505)});
+  wheels(g,.19,.065,[.33,-.33]);return g}
+function makePolice(){const g=new THREE.Group();const wh=P(0xf2f4f7,80);
+  part(g,.36,.12,.9,wh,0,.11,0);part(g,.32,.1,.48,glass,0,.21,-.05);part(g,.31,.03,.46,wh,0,.275,-.05);
+  part(g,.365,.035,.86,P(0x1f4fa8,60),0,.12,0);
+  const r=part(g,.09,.035,.07,new THREE.MeshBasicMaterial({color:0xff2020}),-.06,.305,-.05),b=part(g,.09,.035,.07,new THREE.MeshBasicMaterial({color:0x2050ff}),.06,.305,-.05);
+  g.userData.lights=[r,b];wheels(g,.18,.06,[.3,-.3]);return g}
+function makeSUV(){const g=new THREE.Group();part(g,.4,.18,.95,blk,0,.14,0);part(g,.37,.13,.62,glass,0,.29,-.08);part(g,.36,.03,.6,blk,0,.37,-.08);part(g,.405,.012,.9,chrome,0,.2,0);wheels(g,.2,.075,[.32,-.32]);return g}
+function makeAmb(){const g=new THREE.Group();const wh=P(0xf6f6f2,60);part(g,.42,.36,1.0,wh,0,.22,0);part(g,.425,.05,.96,P(0xd92a2a),0,.2,0);part(g,.38,.1,.2,glass,0,.31,.42);
+  const r=part(g,.2,.03,.06,new THREE.MeshBasicMaterial({color:0xff2020}),0,.415,.3);g.userData.lights=[r];wheels(g,.2,.07,[.33,-.33]);return g}
+function makeCar(loco){const g=new THREE.Group();const gr=P(0x1d5230,40),yl=M(0xe3bd3e),rf=M(0x56605c);
+  part(g,.32,.3,.96,gr,0,.25,0);part(g,.326,.035,.94,yl,0,.27,0);part(g,.328,.07,.86,M(0x13241c),0,.35,0);part(g,.3,.04,.94,rf,0,.42,0);
+  part(g,.26,.06,.2,M(0x222222),0,.07,.32);part(g,.26,.06,.2,M(0x222222),0,.07,-.32);
+  if(loco){part(g,.3,.12,.02,glass,0,.35,.485);part(g,.08,.04,.02,new THREE.MeshBasicMaterial({color:0xfff6cc}),0,.22,.485)}
+  return g}
+// 중국 지도용 열차
+const trainC=[];for(let i=0;i<8;i++){const c=makeCar(i===0);chinaG.add(c);trainC.push(c)}
+// 베이징용 열차
+const trainB=[];for(let i=0;i<10;i++){const c=makeCar(i===0);bG.add(c);trainB.push(c)}
+const trackCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(74,.02,5.5),new THREE.Vector3(50,.02,5.5),new THREE.Vector3(26.8,.02,5.5)]);
+// 차량 행렬
+const KIM=3;const convoy=[makePolice(),makePolice(),makeSUV(),makeLimo(),makeSUV(),makeSUV(),makeAmb(),makePolice()];convoy.forEach(v=>bG.add(v));
+const kimRing=new THREE.Mesh(new THREE.RingGeometry(.55,.7,32),new THREE.MeshBasicMaterial({color:0xff5a4f,transparent:true,side:THREE.DoubleSide}));kimRing.rotation.x=-Math.PI/2;bG.add(kimRing);
+const kimLabel=addLabel('김정은 탑승 차량<br><small>전용차(마이바흐 추정)</small>',new THREE.Vector3(),'v','bj');
+const trainLabelC=addLabel('김정은 전용열차',new THREE.Vector3(),'t','china');
+const trainLabelB=addLabel('김정은 전용열차',new THREE.Vector3(),'t','bj');
+
+/* --- 베이징 경로 --- */
+function roadCurve(pts,y){const o=[];for(let i=0;i<pts.length;i++){const p=pts[i];if(i>0&&i<pts.length-1){const a=pts[i-1],b=pts[i+1];const la=Math.hypot(p[0]-a[0],p[1]-a[1]),lb=Math.hypot(b[0]-p[0],b[1]-p[1]);const r=Math.min(.6,la/3,lb/3);o.push([p[0]+(a[0]-p[0])/la*r,p[1]+(a[1]-p[1])/la*r]);o.push([p[0]+(b[0]-p[0])/lb*r,p[1]+(b[1]-p[1])/lb*r])}else o.push(p)}
+  const d=densify(o);return new THREE.CatmullRomCurve3(d.map(q=>new THREE.Vector3(q[0],y,q[1])),false,'centripetal')}
+const EMBG=[47.1,-10.3];
+const PATH={
+ pA:roadCurve([[30.5,2.9],[30.5,.25],[46.25,.25],[46.25,-10.3],EMBG],.03),
+ pB:roadCurve([EMBG,[45.75,-10.3],[45.75,-.25],[-4.05,-.25],[-4.05,2.9]],.03),
+ pC:roadCurve([[-4.55,2.9],[-4.55,.25],[46.25,.25],[46.25,-10.3],EMBG],.035),
+ pD:roadCurve([EMBG,[45.75,-10.3],[45.75,-.25],[-53.75,-.25],[-53.75,-17.25],[-57.4,-17.25]],.03),
+ pE:roadCurve([[-57.4,-17.75],[-54.25,-17.75],[-54.25,.25],[46.25,.25],[46.25,-10.3],EMBG],.04),
+ pF:roadCurve([EMBG,[45.75,-10.3],[45.75,-.25],[22,-.25]],.045)
+};
+const PDEF={pA:[0x38d0ff,.9,400],pB:[0x38d0ff,.9,600],pC:[0x7fe0ff,.9,600],pD:[0xff5a4f,0,900],pE:[0xff9a6a,0,900],pF:[0xffd24a,.9,400]};
+const PLINE={},PTHICK=[],PTHIN=[];
+Object.entries(PDEF).forEach(([k,d])=>{const a=tube(PATH[k],.05,d[0],d[1],bG,d[2]),b=tube(PATH[k],.28,d[0],d[1]?d[1]*3:0,bG,d[2]);b.position.y=.25;PLINE[k]=[a,b];PTHIN.push(a);PTHICK.push(b)});
+const unknown=tube(new THREE.CatmullRomCurve3([new THREE.Vector3(22,.045,-.25),new THREE.Vector3(6,.045,-.25)]),.05,0xffd24a,.5,bG,60);
+const qArrow=new THREE.Mesh(new THREE.ConeGeometry(.35,.9,16),MB(0xffd24a));qArrow.rotation.z=Math.PI/2;qArrow.position.set(5.6,.15,-.25);bG.add(qArrow);
+addLabel('12/2 11:20 재출발 → 창안제 서쪽<br><small>행선지 미확인</small>',new THREE.Vector3(12,.7,-1.6),'c','bj',160);
+const pulse=new THREE.Mesh(new THREE.RingGeometry(1,1.12,64),new THREE.MeshBasicMaterial({color:0xff5a4f,transparent:true,side:THREE.DoubleSide}));pulse.rotation.x=-Math.PI/2;bG.add(pulse);
+
+/* ======================================================
+   4) 타임라인
+   ====================================================== */
+const S=[
+ {v:'ne',day:'11/30~12/1 열차',tr:[0,uDD],when:'11/30 저녁 → 12/1 0시께',ok:0,chip:'평양 출발',txt:'평양에서 전용열차로 출발(정확한 출발 시각 미확인). 12/1 자정께 북중 접경 조중우의교를 건너 단둥에 진입했습니다.'},
+ {v:'ne',tr:[uDD,uSY],when:'12/1 0시께 단둥 → 05:30께* 선양',ok:0,chip:'단둥→선양',txt:'0시께 단둥 진입, 05:30께 선양역 통과(서울경제, 조선중앙통신·일본 TBS 등 인용). *같은 기사가 베이징 도착을 "오후 3시께"로 적어 05:30도 한국시간일 수 있습니다.'},
+ {v:'ne',tr:[uSY,1],when:'12/1 05:30께* → 13:55',ok:1,chip:'선양→베이징',txt:'선양에서 베이징으로 이동. 13:55께 베이징역 도착(현지). 선양~베이징 구간 노선은 보도되지 않아 일반 철도 노선(산하이관·톈진 경유)으로 추정해 그렸습니다.'},
+ {v:'stn',trB:1,when:'12/1 13:55~14:00',ok:1,chip:'베이징역 도착',txt:'전용열차 베이징역 도착. 북한에서 열차에 실어 온 것으로 보이는 전용 차량이 베이징역 인근을 지나는 모습도 포착됐습니다(서울경제).'},
+ {v:'bj',day:'12/1 베이징',p:'pA',when:'12/1 14:00 직후',ok:0,chip:'역→대사관',txt:'공안 호위 속에 차오양구 주중 북한대사관으로 이동해 잠시 들렀습니다. 이동 경로와 도착 시각은 확인되지 않아 주요 도로 기준으로 그렸습니다.'},
+ {v:'bj',p:'pB',when:'12/1 오후 (시각 미확인)',ok:0,chip:'대사관→인민대회당',txt:'대사관에서 인민대회당으로 이동. 출발 시각은 확인되지 않았습니다(한경 속보 입력은 한국시간 17:29).'},
+ {v:'hall',at:'pB',hl:[-4.3,5,2.6],when:'12/1 오후~저녁 (시각 미확인)',ok:0,chip:'환영식·회담',txt:'인민대회당 북대청에서 공식 환영식 후 곧바로 정상회담. 회담은 2시간 남짓 이어졌다고 외신은 전했습니다. 시작·종료 시각은 미확인.'},
+ {v:'hall',at:'pB',hl:[-4.3,5,2.6],when:'12/1 저녁 (시각 미확인)',ok:0,chip:'만찬·공연',txt:'리설주 여사와 함께 시진핑 주석 부부가 마련한 환영 만찬(금색대청)에 참석하고 문화예술 공연을 함께 관람했습니다.'},
+ {v:'bj',p:'pC',when:'12/1 밤 10시쯤*',ok:0,chip:'대사관 귀환',txt:'인민대회당을 떠나 북한대사관으로 이동(SBS). *기준 시간대가 명시되지 않아 한국시간이면 현지 21시쯤입니다. 경로 미확인.'},
+ {v:'emb',at:'pC',hl:[48.1,-10.3,2.4],when:'12/1 밤 ~ 12/2 오전',ok:0,chip:'대사관 숙박',txt:'댜오위타이 국빈관이 아닌 북한대사관에서 묵은 것으로 보입니다(북중 모두 공식 확인 없음, 이동 상황 근거).'},
+ {v:'bj',day:'12/2 베이징',p:'pD',when:'12/2 09:00 → 10:10',ok:1,chip:'09:00 출발',txt:'09:00께 대사관 출발, 공안 호위 속에 창안제를 따라 서쪽으로 직진. 10:10께 댜오위타이 인근에서 목격(연합뉴스). 입장 여부는 미확인입니다.'},
+ {v:'bj',p:'pE',when:'12/2 10:10 → 10:20',ok:1,chip:'10:10 댜오위타이 인근',txt:'왔던 길을 되짚어 돌아와 10:20께 북한대사관 인근에서 포착됐습니다.'},
+ {v:'emb',at:'pE',hl:[48.1,-10.3,2.4],when:'12/2 10:20 → 11:20',ok:1,chip:'대사관 대기',txt:'대사관 인근에서 1시간가량 머문 뒤 재출발. 내부 행적은 확인되지 않았습니다.'},
+ {v:'bj',p:'pF',when:'12/2 11:20 이후',ok:1,chip:'11:20 재출발',txt:'11:20께 대사관을 다시 떠나 창안제 서쪽으로 향했습니다. 행선지는 미확인이며, 추가 정상회담·공동성명·경제 시찰 가능성은 관측 단계입니다.'}
+];
+const N=S.length;
+const sl=document.getElementById('sl');sl.max=N-.001;
+const elClock=document.getElementById('clock'),elBadge=document.getElementById('badge'),elState=document.getElementById('state'),evd=document.getElementById('ev');
+const chips=[];
+S.forEach((s,i)=>{if(s.day){const d=document.createElement('div');d.className='d';d.textContent=s.day;evd.appendChild(d)}const b=document.createElement('button');b.textContent=s.chip;b.onclick=()=>{cur=i;sl.value=i;stageIdx=-1;setStage(i,true);playing=true;playUntil=i+.999;pb.textContent='⏸ 일시정지'};evd.appendChild(b);chips.push(b)});
+let playing=false,cur=0,stageIdx=-1,playUntil=null;const pb=document.getElementById('play');
+function stopPlay(){playing=false;playUntil=null;pb.textContent='▶ 재생'}
+const ease=u=>u*u*(3-2*u);
+function setStage(v,fly){cur=v;const i=Math.min(N-1,Math.floor(v)),s=S[i];
+  if(i!==stageIdx||fly){
+    elClock.textContent=s.when;elBadge.textContent=s.ok?'현지 시각 보도 있음':'시각 일부 미확인';elBadge.className=s.ok?'ok':'no';elState.textContent=s.txt;
+    chips.forEach((b,k)=>b.classList.toggle('on',k===i));
+    Object.entries(PLINE).forEach(([k,ms])=>ms.forEach(m=>m.material.opacity=(k===s.p||k===s.at)?1:.3));
+    if(fly||playing){const keep=follow.checked&&s.p&&VIEWS[view].g==='b';if(!keep&&view!==s.v)show(s.v,true)}
+    stageIdx=i;
+  }
+}
+sl.addEventListener('input',()=>{stopPlay();setStage(+sl.value)});
+pb.onclick=()=>{playUntil=null;playing=!playing;pb.textContent=playing?'⏸ 일시정지':'▶ 재생';if(playing){if(cur>=N-.01)cur=0;stageIdx=-1;setStage(cur,true)}};
+document.getElementById('rst').onclick=()=>{stopPlay();sl.value=0;setStage(0,true)};
+
+/* ======================================================
+   5) 시점
+   ====================================================== */
+const VIEWS={
+ china:{g:'c',p:[3,46,24],t:[3,0,-1]},
+ ne:{g:'c',p:[13.6,11.5,4.2],t:[13.6,0,-5.4]},
+ bj:{g:'b',p:[-12,100,84],t:[-10,0,-6]},
+ hall:{g:'b',p:[6,12,18],t:[-2,0,1]},
+ dyt:{g:'b',p:[-51,11,-3],t:[-61.5,0,-17]},
+ emb:{g:'b',p:[54,9,1],t:[46,0,-9]},
+ stn:{g:'b',p:[47,13,20],t:[38,0,5]}
+};
+let view='china',tw=null;
+const follow=document.getElementById('follow');
+const leg=document.getElementById('legend');
+function show(v,anim){view=v;const V=VIEWS[v];
+  chinaG.visible=V.g==='c';bG.visible=V.g==='b';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.getElementById('zrow').style.display=V.g==='b'?'':'none';
+  lab.classList.toggle('full',v==='china');
+  const p=new THREE.Vector3(...V.p),t=new THREE.Vector3(...V.t);
+  if(anim){tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:p,t1:t,s:performance.now(),d:1100,g:V.g}}else{cam.position.copy(p);ctl.target.copy(t)}
+  leg.innerHTML=V.g==='c'
+   ?'<b>중국·동북아</b><br><i style="border-color:#38d0ff"></i>평양→단둥 철도(국경 통과 확인)<br><i style="border-color:#b8c6e0"></i>단둥→베이징 철도(추정 노선)<br><i style="border-color:#ffb020;border-top-style:dashed"></i>참관 가능지 관측(미확인)<br><b class="sw" style="background:#1d5230;border:1px solid #e3bd3e"></b>김정은 전용열차(진녹색·노란 띠)<div class="note">국경·해안선 Natural Earth, 성 경계는 내부 경계선만 표시. 열차 모형은 위치를 보이기 위해 실제보다 크게 그렸습니다. *선양 통과 시각은 기준 시간대 불명확.</div>'
+   :'<b>베이징 시내 (1칸≈100m, 높이 1.3배)</b><br><i style="border-color:#38d0ff;border-top-style:dashed"></i>12/1 이동(경로 미확인)<br><i style="border-color:#ff5a4f"></i>12/2 09:00→10:10 (목격 기반)<br><i style="border-color:#ff9a6a"></i>12/2 10:10→10:20 복귀<br><i style="border-color:#ffd24a;border-top-style:dashed"></i>12/2 11:20 이후(행선지 미확인)<br><b class="sw" style="background:#07080a;border:1px solid #ff5a4f"></b>전용차(마이바흐 추정) <b class="sw" style="background:#f2f4f7;border:1px solid #1f4fa8"></b>공안 선도차<div class="note">차량 행렬 구성·차종은 과거 방중 보도 기준 개략 표현입니다. 차량 모형은 확대 정도에 맞춰 크기가 바뀝니다. 건물 위치·형태는 개략적입니다.</div>';
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{follow.checked=false;show(b.dataset.v,true)});
+
+/* ======================================================
+   6) 렌더 루프
+   ====================================================== */
+function placeTrain(cars,curve,head,k,gap){const len=curve.getLength();cars.forEach((c,j)=>{const s=head-j*gap*k;if(s<0||s>len){c.visible=false;return}c.visible=true;
+  const u=Math.min(1,Math.max(0,s/len)),p=curve.getPointAt(u),q=curve.getPointAt(Math.min(1,u+.001));if(u>=.999){const b=curve.getPointAt(u-.001);q.copy(p).add(p.clone().sub(b))}
+  c.position.copy(p);c.scale.setScalar(k);q.y=p.y;c.lookAt(q)})}
+function placeConvoy(curve,t,k){const len=curve.getLength(),gap=1.35*k,tot=gap*(convoy.length-1);const head=Math.min(len,t*len+(1-t)*Math.min(tot,len));
+  convoy.forEach((c,j)=>{const s=Math.max(0,head-j*gap),u=Math.min(1,s/len),p=curve.getPointAt(u);let q=curve.getPointAt(Math.min(1,u+.002));if(u>=.998){const b=curve.getPointAt(Math.max(0,u-.002));q=p.clone().add(p.clone().sub(b))}
+    c.visible=true;c.position.copy(p);c.position.y=.075;c.scale.setScalar(k);q.y=.075;c.lookAt(q)})}
+const v3=new THREE.Vector3();let last=performance.now();
+function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+show('china');setStage(0);
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){const i=Math.floor(cur),sp=(S[i].p||S[i].tr||S[i].trB)?.22:.45;cur=Math.min(playUntil||N-.001,cur+dt*sp);if(cur>=(playUntil||N-.001))stopPlay();sl.value=cur;setStage(cur)}
+  if(tw){const k=Math.min(1,(now-tw.s)/tw.d),e=ease(k);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}
+  const i=Math.min(N-1,Math.floor(cur)),s=S[i],u=ease(Math.min(1,cur-i));
+  // 열차(중국 지도)
+  if(s.tr){const len=railC.getLength(),head=(s.tr[0]+(s.tr[1]-s.tr[0])*u)*len;const k=Math.min(.45,Math.max(.08,cam.position.distanceTo(ctl.target)*.02));placeTrain(trainC,railC,head,k,1.0);trainLabelC.on=true;trainLabelC.pos.copy(trainC[0].position).y+=k*.9}
+  else{trainC.forEach(c=>c.visible=false);trainLabelC.on=false}
+  // 열차(베이징역)
+  if(s.trB){const k=Math.min(1.3,Math.max(.4,cam.position.distanceTo(ctl.target)*.016));const len=trackCurve.getLength();placeTrain(trainB,trackCurve,len*Math.min(1,.15+u*.85)+0,k,1.0);trainLabelB.on=true;trainLabelB.pos.copy(trainB[0].position).y+=k*.9}
+  else{trainB.forEach(c=>c.visible=false);trainLabelB.on=false}
+  // 차량 행렬
+  const pk=s.p||s.at;
+  if(pk){const k=Math.min(1.2,Math.max(.12,cam.position.distanceTo(ctl.target)*.013));placeConvoy(PATH[pk],s.p?u:1,k);
+    const kc=convoy[KIM];kimRing.visible=true;kimRing.position.set(kc.position.x,.1,kc.position.z);kimRing.scale.setScalar(k*(1+.25*Math.sin(now/180)));
+    kimLabel.on=true;kimLabel.pos.copy(kc.position).y+=k*1.8;
+    if(follow.checked&&VIEWS[view].g==='b'&&!tw){const d=kc.position.clone().sub(ctl.target);d.y=0;d.multiplyScalar(.08);ctl.target.add(d);cam.position.add(d)}}
+  else{convoy.forEach(c=>c.visible=false);kimRing.visible=false;kimLabel.on=false}
+  const fl=Math.floor(now/220)%2;convoy.forEach(c=>{if(c.userData.lights)c.userData.lights.forEach((m,j)=>m.visible=(j%2)===fl||c.userData.lights.length===1&&fl)});
+  {const far=cam.position.distanceTo(ctl.target)>45;PTHICK.forEach(m=>m.visible=far);PTHIN.forEach(m=>m.visible=!far)}
+  // 강조 링
+  if(s.hl){pulse.visible=true;const kk=(now/1000)%1.6/1.6;pulse.position.set(s.hl[0],.05,s.hl[1]);pulse.scale.setScalar(s.hl[2]*(.8+kk*.6));pulse.material.opacity=1-kk}else pulse.visible=false;
+  {const k=(now/1000)%2;bjRing.scale.setScalar(1+k*1.5);bjRing.material.opacity=1-k/2}
+  ctl.update();renderer.render(scene,cam);
+  const w=cv.clientWidth,h=cv.clientHeight,grp=VIEWS[view].g==='c'?'china':'bj';
+  L.forEach(o=>{if(o.grp!==grp||o.on===false){o.d.style.display='none';return}
+    const dist=cam.position.distanceTo(o.pos);if(dist>o.maxD){o.d.style.display='none';return}
+    v3.copy(o.pos).project(cam);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){o.d.style.display='none';return}
+    o.d.style.display='';o.d.style.left=((v3.x+1)/2*w)+'px';o.d.style.top=((1-v3.y)/2*h)+'px'});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__dbg={setStage,show,sl,S,cam,ctl,convoy,KIM};
+})();
+</script>
+</body>
+</html>
